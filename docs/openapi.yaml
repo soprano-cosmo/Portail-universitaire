@@ -1,0 +1,382 @@
+openapi: 3.0.3
+info:
+  title: SGPU API
+  version: 1.0.0
+  description: API backend SGPU (Administration, Professeur, Etudiant)
+servers:
+  - url: http://127.0.0.1:8000/api
+tags:
+  - name: Auth
+  - name: Administration
+  - name: Professeur
+  - name: Etudiant
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, code_utilisateur]
+      properties:
+        email:
+          type: string
+          format: email
+        code_utilisateur:
+          type: string
+        device_name:
+          type: string
+          nullable: true
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        code_utilisateur:
+          type: string
+        role:
+          type: string
+          enum: [administration, professeur, etudiant]
+        filiere_id:
+          type: integer
+          nullable: true
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        user:
+          $ref: '#/components/schemas/User'
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    CreateUserRequest:
+      type: object
+      required: [name, email, code_utilisateur, role, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        code_utilisateur:
+          type: string
+        role:
+          type: string
+          enum: [administration, professeur, etudiant]
+        filiere_id:
+          type: integer
+          nullable: true
+        password:
+          type: string
+    MatiereRequest:
+      type: object
+      required: [nom, code, niveau_licence, filiere_id]
+      properties:
+        nom:
+          type: string
+        code:
+          type: string
+        niveau_licence:
+          type: integer
+          minimum: 1
+          maximum: 3
+        filiere_id:
+          type: integer
+        professeur_ids:
+          type: array
+          items:
+            type: integer
+    NoteRequest:
+      type: object
+      required: [etudiant_id, matiere_id, type_evaluation, note_obtenue, date_evaluation]
+      properties:
+        etudiant_id:
+          type: integer
+        matiere_id:
+          type: integer
+        type_evaluation:
+          type: string
+          enum: [devoir, interrogation, semestre]
+        libelle:
+          type: string
+          nullable: true
+        note_obtenue:
+          type: number
+        note_sur:
+          type: number
+          default: 20
+        date_evaluation:
+          type: string
+          format: date
+        commentaire:
+          type: string
+          nullable: true
+    ContenuCoursRequest:
+      type: object
+      required: [matiere_id, titre, type_support]
+      properties:
+        matiere_id:
+          type: integer
+        titre:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type_support:
+          type: string
+          enum: [pdf, word, video, autre]
+        chemin_fichier:
+          type: string
+          nullable: true
+        url_video:
+          type: string
+          format: uri
+          nullable: true
+        publie_le:
+          type: string
+          format: date-time
+          nullable: true
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion email + code utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Identifiants invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Profil connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Non authentifié
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Déconnexion token courant
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /utilisateurs:
+    get:
+      tags: [Administration]
+      summary: Liste des utilisateurs
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Administration]
+      summary: Créer un utilisateur
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: Créé
+        '422':
+          description: Validation/règle métier
+  /matieres:
+    get:
+      tags: [Administration]
+      summary: Liste des matières
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Administration]
+      summary: Créer une matière
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatiereRequest'
+      responses:
+        '201':
+          description: Créé
+        '422':
+          description: Validation/règle métier
+  /matieres/{matiere}/inscriptions:
+    put:
+      tags: [Administration]
+      summary: Synchroniser les étudiants d'une matière
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: matiere
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etudiant_ids]
+              properties:
+                etudiant_ids:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Validation/règle métier
+  /notes:
+    get:
+      tags: [Professeur]
+      summary: Liste des notes du professeur connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Professeur]
+      summary: Créer une note
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequest'
+      responses:
+        '201':
+          description: Créé
+        '403':
+          description: Interdit (matière non enseignée)
+        '422':
+          description: Validation/règle métier
+  /contenus-cours:
+    get:
+      tags: [Professeur]
+      summary: Liste des contenus du professeur connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Professeur]
+      summary: Créer un contenu de cours
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContenuCoursRequest'
+      responses:
+        '201':
+          description: Créé
+        '403':
+          description: Interdit
+  /etudiant/profil:
+    get:
+      tags: [Etudiant]
+      summary: Profil de l'étudiant connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /etudiant/notes:
+    get:
+      tags: [Etudiant]
+      summary: Notes de l'étudiant connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /etudiant/emplois-du-temps:
+    get:
+      tags: [Etudiant]
+      summary: Emploi du temps de l'étudiant connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /etudiant/contenus-cours:
+    get:
+      tags: [Etudiant]
+      summary: Contenus de cours visibles par l'étudiant
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /etudiant/presences:
+    get:
+      tags: [Etudiant]
+      summary: Présences de l'étudiant connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+  /etudiant/annonces:
+    get:
+      tags: [Etudiant]
+      summary: Annonces visibles par l'étudiant
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK

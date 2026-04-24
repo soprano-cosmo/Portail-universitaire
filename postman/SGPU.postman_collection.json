@@ -1,0 +1,617 @@
+{
+  "info": {
+    "_postman_id": "2b8d4e65-6f4f-48fa-a8bc-6df95f8a5c11",
+    "name": "SGPU API",
+    "description": "Collection Postman pour tester l'API SGPU (auth, administration, professeur, etudiant).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sgpu.test\",\n  \"code_utilisateur\": \"ADMIN001\",\n  \"device_name\": \"postman-admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('admin_token', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Professeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"prof.ia@sgpu.test\",\n  \"code_utilisateur\": \"PROF001\",\n  \"device_name\": \"postman-prof\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('prof_token', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Etudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"etudiant1@sgpu.test\",\n  \"code_utilisateur\": \"ETU001\",\n  \"device_name\": \"postman-etudiant\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('etudiant_token', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (token admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout (token admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "Lister utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "utilisateurs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Professeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Prof IA\",\n  \"email\": \"prof.ia@sgpu.test\",\n  \"code_utilisateur\": \"PROF001\",\n  \"role\": \"professeur\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "utilisateurs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Etudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Etudiant 1\",\n  \"email\": \"etudiant1@sgpu.test\",\n  \"code_utilisateur\": \"ETU001\",\n  \"role\": \"etudiant\",\n  \"filiere_id\": 1,\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "utilisateurs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Filiere",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Informatique de gestion\",\n  \"niveau_licence\": 1,\n  \"est_specialisation\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/filieres",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "filieres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Matiere",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Programmation Web\",\n  \"code\": \"INF301\",\n  \"niveau_licence\": 3,\n  \"filiere_id\": 7,\n  \"professeur_ids\": [2]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/matieres",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "matieres"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publier Annonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Rentrée\",\n  \"description\": \"Début des cours lundi à 8h\",\n  \"publie_le\": \"2026-04-21 08:00:00\",\n  \"publie_par\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/annonces",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Professeur",
+      "item": [
+        {
+          "name": "Ajouter Note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{prof_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiant_id\": 3,\n  \"matiere_id\": 1,\n  \"professeur_id\": 2,\n  \"type_evaluation\": \"devoir\",\n  \"libelle\": \"Devoir 1\",\n  \"note_obtenue\": 15,\n  \"note_sur\": 20,\n  \"date_evaluation\": \"2026-04-20\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajouter Contenu Cours",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{prof_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matiere_id\": 1,\n  \"professeur_id\": 2,\n  \"titre\": \"Chapitre 1\",\n  \"description\": \"Introduction\",\n  \"type_support\": \"pdf\",\n  \"chemin_fichier\": \"cours/chapitre1.pdf\",\n  \"publie_le\": \"2026-04-20 10:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/contenus-cours",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "contenus-cours"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Creer Seance Presence",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{prof_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matiere_id\": 1,\n  \"professeur_id\": 2,\n  \"date_seance\": \"2026-04-20\",\n  \"semaine_code\": \"2026-W17\",\n  \"presences\": [\n    {\n      \"etudiant_id\": 3,\n      \"statut\": \"present\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/seances-presence",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "seances-presence"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Etudiant",
+      "item": [
+        {
+          "name": "Mon Profil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/profil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "profil"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mes Notes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "notes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mon Emploi du temps",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/emplois-du-temps",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "emplois-du-temps"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mes Contenus de cours",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/contenus-cours",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "contenus-cours"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mes Presences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/presences",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "presences"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Annonces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{etudiant_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/etudiant/annonces",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "etudiant",
+                "annonces"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "prof_token",
+      "value": ""
+    },
+    {
+      "key": "etudiant_token",
+      "value": ""
+    }
+  ]
+}
